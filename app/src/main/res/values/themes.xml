@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.AssistiveTouch" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#101216</item>
-        <item name="android:colorAccent">#7CC4FF</item>
-        <item name="android:textColorPrimary">#F2F4F8</item>
-        <item name="android:textColorSecondary">#A8B0BE</item>
-        <item name="android:statusBarColor">#101216</item>
-        <item name="android:navigationBarColor">#101216</item>
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:colorAccent">#7FC8F8</item>
+        <item name="android:textColorPrimary">#F2F2F2</item>
+        <item name="android:textColorSecondary">#B8B8B8</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:navigationBarColor">#121212</item>
     </style>
 </resources>

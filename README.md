@@ -1,91 +1,100 @@
 # AssistiveTouch for Android
 
-Ad-free, open-source floating assistive button for Android, functionally
-equivalent to the iOS AssistiveTouch idea without copying Apple's
-trademark, artwork, or assets. No ads, no tracking, no analytics,
-no network access, and no third-party runtime dependencies
-(framework APIs only, Kotlin).
+広告なし・トラッキングなしの、Android向けフローティングボタンです
+iPhoneのAssistiveTouchと同等の操作を、商標やアイコン素材をコピーせずに機能相当で実装しています
 
-## Features
+## 機能
 
-- Floating button drawn over other apps
-  - Drag to move, snaps to the nearest screen edge
-  - Semi-transparent, adjustable opacity (20-100%)
-  - Adjustable size (40-80 dp)
-  - Single tap / double tap / long press, each assignable to an action
-- Menu (customizable items)
-  - Home, Back, Recent apps
-  - Notifications, Quick settings
-  - Screenshot
-  - Volume up / down
-  - Lock screen, Power menu
-  - Gestures submenu
-- Custom gestures, executed at screen center via
-  `AccessibilityService.dispatchGesture`
-  - Tap, double tap, long press
-  - Swipe up / down / left / right
-  - Pinch in / pinch out (two-finger)
-- Settings screen
-  - Dark theme, vector icons, no emoji
-  - Opacity and size sliders
-  - Tap / double tap / long press action assignment
-  - Menu item customization (checkboxes)
+- フローティングボタン
+  - ドラッグ移動、画面端への吸着、位置の保存
+  - サイズ変更、不透明度変更、待機時の半透明化
+  - 単一タップ、ダブルタップ、長押しへ別々のアクションを割り当て
+- メニュー
+  - ホーム、戻る、最近のアプリ、通知、クイック設定
+  - スクリーンショット、音量を上げる、音量を下げる、音量パネル
+  - 画面ロック、電源メニュー
+  - 表示項目と順番のカスタマイズ
+- カスタムジェスチャ
+  - タップ、ダブルタップ、長押し、スワイプ、ピンチイン、ピンチアウト
+  - 座標は画面に対する0から1000の相対値で、回転や画面サイズの違いに追従
+  - メニューから個別に実行、タップ割り当てから実行
+- クイック設定タイルで表示と非表示を切り替え
+- ダークテーマ、絵文字なし、ベクターアイコン
+- インターネット権限なし、広告なし、トラッキングなし、外部依存ライブラリなし
 
-## Permissions and why
+## 権限と理由
 
-| Permission | Why |
-|---|---|
-| `SYSTEM_ALERT_WINDOW` | Draw the floating button and menu above other apps |
-| Accessibility service (`BIND_ACCESSIBILITY_SERVICE`) | Perform Home / Back / Recents / notifications / quick settings / screenshot / lock / power global actions and dispatch custom gestures. `canRetrieveWindowContent=false`: it cannot read screen content |
-| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE` | Keep the overlay alive while the button is shown |
-| `POST_NOTIFICATIONS` | Show the foreground-service status notification on Android 13+ |
-| `VIBRATE` | Short haptic feedback when an action fires |
+| 権限 | 理由 |
+| --- | --- |
+| ユーザー補助サービス | ホーム、戻る、最近のアプリ、通知、クイック設定、スクリーンショット、画面ロック、電源メニューの実行と、カスタムジェスチャの注入に使います。画面内容の取得は無効にしています |
+| 他のアプリの上に表示 | フローティングボタンとメニューを他のアプリの上に描画するために使います |
+| 音量設定の変更 | メニューからメディア音量を変更するために使います |
+| 振動 | ボタン操作時の短いフィードバックに使います。設定で無効化できます |
 
-There is deliberately **no `INTERNET` permission**. Settings are stored
-only in local `SharedPreferences`.
+## 必要な環境
 
-## Build
+- Android 8.0（API 26）以降
+- スクリーンショットと画面ロックはAndroid 9（API 28）以降
+- ビルドにはJDK 17とAndroid SDK 35
 
-Requirements: JDK 17, Android SDK platform 34, Gradle 8.9.
+## ビルド
 
 ```bash
-# If you have Gradle installed:
-gradle assembleDebug
-
-# APK output:
-# app/build/outputs/apk/debug/app-debug.apk
+gradle testDebugUnitTest assembleDebug
 ```
 
-To generate the Gradle wrapper locally (the wrapper jar is a binary and
-is not committed):
+APKは `app/build/outputs/apk/debug/app-debug.apk` に生成されます
+
+リリースビルドは次です。署名は各自のキーストアで設定してください
 
 ```bash
-gradle wrapper --gradle-version 8.9
-./gradlew assembleDebug
+gradle assembleRelease
 ```
 
-CI: `.github/workflows/build.yml` builds a debug APK on every push and
-uploads it as a workflow artifact.
+## インストールと有効化
 
-## Install
+1. APKをインストールする
+2. アプリを開き、ユーザー補助サービスを開いてAssistiveTouchを有効にする
+3. 他のアプリの上に表示を許可する
+4. フローティングボタンが表示されたら、ドラッグで位置を調整する
+5. 設定画面でサイズ、不透明度、タップ割り当て、メニュー項目、カスタムジェスチャを変更する
 
-1. Install the APK (Android 8.0 / API 26 or newer).
-2. Open AssistiveTouch and tap **Allow display over other apps**, then
-   allow it for this app.
-3. Tap **Enable accessibility service**, find **AssistiveTouch** under
-   Installed apps, and turn it on.
-4. Tap **Start floating button**.
+## GitHub公開手順
 
-## Notes and limitations
+リポジトリ作成後に次を実行します
 
-- Screenshot and lock-screen global actions require Android 9 (API 28)+;
-  on older versions they report as unavailable.
-- Gestures run at the center of the screen.
-- Some OEM skins restrict overlays or accessibility services; behavior
-  can vary by device.
-- Real-device behavior is not yet verified for every OEM/Android
-  version combination.
+```bash
+git init
+```
 
-## License
+```bash
+git add .
+```
 
-MIT. See [LICENSE](LICENSE).
+```bash
+git commit -m "Initial commit"
+```
+
+```bash
+git branch -M main
+```
+
+```bash
+git remote add origin https://github.com/<owner>/<repo>.git
+```
+
+```bash
+git push -u origin main
+```
+
+GitHub Actionsのワークフローで、pushとpull requestごとに単体テストとdebug APKビルドを実行し、APKをartifactとして保存します
+
+## 制限
+
+- 画面ロックとスクリーンショットはAndroid 9以降のユーザー補助アクションに依存します
+- 一部のメーカー製ROMでは、ユーザー補助サービスやオーバーレイの挙動が異なる場合があります
+- カスタムジェスチャの座標は相対値のため、対象アプリのレイアウト変更には追従しません
+
+## ライセンス
+
+MIT License

@@ -1,5 +1,7 @@
 package dev.amulab.assistivetouch
 
+import io.github.yumedebug.assistivetouch.R
+
 enum class Action(val label: String, val iconRes: Int) {
     NONE("なし", R.drawable.ic_none),
     MENU("メニュー", R.drawable.ic_menu),

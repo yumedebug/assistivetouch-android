@@ -1,5 +1,7 @@
 package dev.amulab.assistivetouch
 
+import io.github.yumedebug.assistivetouch.R
+
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.content.Context

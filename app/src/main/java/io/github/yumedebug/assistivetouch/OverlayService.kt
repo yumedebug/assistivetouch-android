@@ -55,6 +55,7 @@ class OverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        running = true
         startForeground(NOTIFICATION_ID, buildNotification())
         showButton()
     }
@@ -68,6 +69,7 @@ class OverlayService : Service() {
         hideMenu(animated = false)
         button?.let { runCatching { windowManager.removeView(it) } }
         button = null
+        running = false
         super.onDestroy()
     }
 
@@ -147,7 +149,9 @@ class OverlayService : Service() {
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = Prefs.buttonX(this@OverlayService)
+                .coerceIn(0, maxOf(0, screenWidth() - size))
             y = Prefs.buttonY(this@OverlayService)
+                .coerceIn(0, maxOf(0, screenHeight() - size))
         }
         view.setOnTouchListener(ButtonTouchListener())
         button = view
@@ -162,6 +166,10 @@ class OverlayService : Service() {
         val size = dp(Prefs.sizeDp(this))
         buttonParams.width = size
         buttonParams.height = size
+        buttonParams.x = buttonParams.x
+            .coerceIn(0, maxOf(0, screenWidth() - size))
+        buttonParams.y = buttonParams.y
+            .coerceIn(0, maxOf(0, screenHeight() - size))
         view.animate().cancel()
         view.alpha = Prefs.opacity(this) / 100f
         runCatching { windowManager.updateViewLayout(view, buttonParams) }
@@ -208,6 +216,8 @@ class OverlayService : Service() {
                     if (!dragging && (abs(dx) > dp(8) || abs(dy) > dp(8))) {
                         dragging = true
                         handler.removeCallbacks(longPressRunnable)
+                        pendingSingleTap?.let { handler.removeCallbacks(it) }
+                        pendingSingleTap = null
                         hideMenu()
                     }
                     if (dragging) {
@@ -322,6 +332,17 @@ class OverlayService : Service() {
             Action.GESTURES -> showGestureMenu()
             else -> {
                 hideMenu()
+                if (action == Action.SCREENSHOT) {
+                    // Wait for the menu shrink animation so it is not captured.
+                    handler.postDelayed({ performAction(action) }, 260)
+                } else {
+                    performAction(action)
+                }
+            }
+        }
+    }
+
+    private fun performAction(action: Action) {
                 val service = AssistService.instance
                 if (service == null) {
                     Toast.makeText(
@@ -340,8 +361,6 @@ class OverlayService : Service() {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
-            }
-        }
     }
 
     private fun toggleMenu() {
@@ -484,12 +503,22 @@ class OverlayService : Service() {
             WindowManager.LayoutParams.WRAP_CONTENT,
             overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.CENTER
             // Native window fade under our scale animation.
             windowAnimations = android.R.style.Animation_Toast
+        }
+        panel.setOnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+                hideMenu()
+                true
+            } else {
+                false
+            }
         }
         menu = panel
         menuClosing = false
@@ -568,6 +597,9 @@ class OverlayService : Service() {
         private const val IDLE_DIM_MS = 3500L
         const val ACTION_REFRESH = "io.github.yumedebug.assistivetouch.REFRESH"
 
+        @Volatile
+        private var running = false
+
         fun start(context: Context) {
             val intent = Intent(context, OverlayService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -582,6 +614,7 @@ class OverlayService : Service() {
         }
 
         fun refresh(context: Context) {
+            if (!running) return
             val intent = Intent(context, OverlayService::class.java)
                 .setAction(ACTION_REFRESH)
             runCatching { context.startService(intent) }

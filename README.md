@@ -63,10 +63,10 @@ is not committed):
 
 ```bash
 gradle wrapper --gradle-version 8.9
-./gradlew assembleDebug
+gradle assembleDebug
 ```
 
-CI: `.github/workflows/build.yml` builds a debug APK on every push and
+CI: `.github/workflows/android.yml` builds a debug APK on every push and
 uploads it as a workflow artifact.
 
 ## Install

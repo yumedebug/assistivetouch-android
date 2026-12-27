@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "AssistiveTouch"
+rootProject.name = "AssistiveTouchAndroid"
 include(":app")
